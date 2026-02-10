@@ -6,7 +6,7 @@ export default function Essence({ featuredSrc }) {
       <div className="max-w-6xl w-full">
         <div className="grid md:grid-cols-2 gap-16 items-center">
 
-          {/* TEXT CARD — shaped/styled like original */}
+          {/* TEXT CARD; shaped/styled like original */}
           <div className="order-2 md:order-1">
             <div className="glass-card glass glass-glow rounded-2xl p-8 md:p-12 relative overflow-hidden">
               {/* shimmer overlay (same as original) */}
@@ -32,7 +32,7 @@ export default function Essence({ featuredSrc }) {
             </div>
           </div>
 
-          {/* CIRCULAR IMAGE FRAME — replaces 20 memories circle */}
+          {/* CIRCULAR IMAGE FRAME; replaces 20 memories circle */}
           <div className="order-1 md:order-2 relative">
             <div className="relative w-full aspect-square max-w-md mx-auto">
               {/* same glow behind circle as original */}

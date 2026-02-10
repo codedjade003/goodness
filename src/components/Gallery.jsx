@@ -151,6 +151,7 @@ function MediaTile({ memory }) {
       <HoverPlayVideo
         src={memory.src}
         className="bw-media absolute inset-0 w-full h-full object-cover object-center"
+        playOnHover={true}
       />
     );
   }
@@ -165,6 +166,43 @@ function MediaTile({ memory }) {
     />
   );
 }
+
+function ModalTile({ memory }) {
+  if (memory.type === "video") {
+    return (
+      <>
+        {/* Actual preview surface */}
+        <HoverPlayVideo
+          src={memory.src}
+          className="bw-media absolute inset-0 w-full h-full object-cover object-center"
+          playOnHover={true}     // hover plays for 3 seconds
+          startMuted={true}
+        />
+
+        {/* Play badge */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="w-12 h-12 rounded-full border border-white/15 bg-white/5 backdrop-blur-md flex items-center justify-center text-white/70">
+            ▶
+          </div>
+        </div>
+
+        {/* Soft vignette */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent pointer-events-none" />
+      </>
+    );
+  }
+
+  return (
+    <img
+      src={memory.src}
+      alt={`Memory ${memory.id}`}
+      className="bw-media absolute inset-0 w-full h-full object-cover object-center"
+      loading="lazy"
+      draggable={false}
+    />
+  );
+}
+
 
 function MagneticButton({ children, onClick }) {
   const ref = useRef(null);
@@ -264,26 +302,19 @@ function GalleryModal({ memories, activeIndex, onChangeActive, onClose }) {
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-2">
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {memories.map((m, idx) => (
-              <button
-                key={m.id}
-                onClick={() => {
-                  onChangeActive(idx);
-                  setLightboxOpen(true);
-                }}
-                className="relative overflow-hidden rounded-xl border border-white/10 bg-white/5 aspect-square hover:scale-[1.02] transition-transform"
-              >
-                {/* images only (fast). If you reintroduce video later, add a play badge */}
-                <img
-                  src={m.src}
-                  alt={`Memory ${m.id}`}
-                  className="absolute inset-0 w-full h-full object-cover object-center opacity-85"
-                  loading="lazy"
-                  draggable={false}
-                />
-                <div className="absolute bottom-2 left-2 text-[11px] text-yellow-500 tracking-widest">
-                  #{String(m.id).padStart(2, "0")}
-                </div>
-              </button>
+            <button
+              key={m.id}
+              onClick={() => {
+                onChangeActive(idx);
+                setLightboxOpen(true);
+              }}
+              className="relative overflow-hidden rounded-xl border border-white/10 bg-white/5 aspect-square hover:scale-[1.02] transition-transform"
+            >
+              <ModalTile memory={m} />
+              <div className="absolute bottom-2 left-2 text-[11px] text-yellow-500 tracking-widest">
+                #{String(m.id).padStart(2, "0")}
+              </div>
+            </button>
             ))}
           </div>
         </div>
@@ -324,12 +355,20 @@ function Lightbox({ memory, index, total, onClose, onPrev, onNext }) {
 
         <div className="rounded-2xl overflow-hidden border border-white/10 bg-black shadow-2xl">
           <div className="h-[70dvh] w-full flex items-center justify-center">
-            <img
-              src={memory.src}
-              alt={`Memory ${memory.id}`}
-              className="w-full h-full object-contain"
-              draggable={false}
-            />
+            {memory.type === "video" ? (
+              <HoverPlayVideo
+                src={memory.src}
+                className="w-full h-full object-contain"
+                playOnHover={true} // play 3 seconds on hover
+              />
+            ) : (
+              <img
+                src={memory.src}
+                alt={`Memory ${memory.id}`}
+                className="w-full h-full object-contain"
+                draggable={false}
+              />
+            )}
           </div>
         </div>
 
@@ -356,7 +395,7 @@ function Lightbox({ memory, index, total, onClose, onPrev, onNext }) {
  * Hover-play video (kept here for future use).
  * If your project is now all JPG, it won't run.
  */
-function HoverPlayVideo({ src, className = "" }) {
+function HoverPlayVideo({ src, className = "", playOnHover = true }) {
   const ref = useRef(null);
   const timerRef = useRef(null);
 
@@ -372,9 +411,11 @@ function HoverPlayVideo({ src, className = "" }) {
   const playFor3s = async () => {
     const v = ref.current;
     if (!v) return;
+
     try {
       v.controls = false;
       await v.play();
+
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(stop, 3000);
     } catch {}
@@ -391,11 +432,11 @@ function HoverPlayVideo({ src, className = "" }) {
       controls={false}
       loop={false}
       disablePictureInPicture
-      controlsList="nodownload noplaybackrate noremoteplayback"
+      controlsList="nodownload noplaybackrate noremoteplayback noremoteplayback"
       x-webkit-airplay="deny"
-      onMouseEnter={playFor3s}
-      onMouseLeave={stop}
-      onTouchStart={playFor3s}
+      onMouseEnter={playOnHover ? playFor3s : undefined}
+      onMouseLeave={playOnHover ? stop : undefined}
+      onTouchStart={playOnHover ? playFor3s : undefined}
     />
   );
 }

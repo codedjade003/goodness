@@ -97,3 +97,63 @@ body.modal-open .custom-cursor-dot {
   mix-blend-mode: normal !important;
   opacity: 1 !important;
 }
+
+/* ================================
+   GOODNESS; gold shimmer text
+   ================================ */
+
+/* Base gold + clipped shimmer */
+.goodness-shimmer {
+  background-image:
+    /* base gold gradient */
+    linear-gradient(
+      135deg,
+      #f5e6c8 0%,
+      #d4af37 45%,
+      #f5e6c8 100%
+    ),
+    /* moving highlight band */
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255,255,255,0.12) 35%,
+      rgba(255,255,255,0.45) 50%,
+      rgba(255,255,255,0.12) 65%,
+      transparent 100%
+    );
+
+  background-size: 200% 200%, 240% 100%;
+  background-position: 0% 50%, -160% 50%;
+  background-repeat: no-repeat;
+
+  /* clip to text */
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+
+  /* soft gold glow */
+  filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.22));
+}
+
+/* Hover shimmer pass */
+.goodness-shimmer:hover {
+  animation: goodnessGlint 1.1s ease-in-out;
+}
+
+@keyframes goodnessGlint {
+  0% {
+    background-position: 0% 50%, -160% 50%;
+  }
+  100% {
+    background-position: 100% 50%, 160% 50%;
+  }
+}
+
+/* Hide system cursor across the whole site when custom cursor is enabled */
+@media (pointer: fine) {
+  html.custom-cursor,
+  html.custom-cursor body,
+  html.custom-cursor body * {
+    cursor: none !important;
+  }
+}

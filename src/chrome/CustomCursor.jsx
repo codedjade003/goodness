@@ -1,33 +1,47 @@
 import { useEffect, useRef } from "react";
 
-export default function CustomCursor({ enabled }) {
+export default function CustomCursor({ enabled = true }) {
   const ringRef = useRef(null);
   const dotRef = useRef(null);
+  const hasMovedRef = useRef(false);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      document.documentElement.classList.remove("custom-cursor");
+      return;
+    }
 
     const finePointer = window.matchMedia("(pointer: fine)").matches;
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!finePointer) return;
 
-    if (!finePointer || prefersReducedMotion) return;
+    // 🔥 ALWAYS hide the system cursor on desktop once enabled
+    document.documentElement.classList.add("custom-cursor");
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return; // keep cursor hidden, just skip animation
 
     const ring = ringRef.current;
     const dot = dotRef.current;
-    if (!ring || !dot) return;
+    if (!ring || !dot) return; // keep cursor hidden, just skip animation
 
-    let x = 0, y = 0;
+    // Start hidden so it doesn't appear at (0,0) / top corner
+    ring.style.opacity = "0";
+    dot.style.opacity = "0";
+
     const move = (e) => {
-      x = e.clientX;
-      y = e.clientY;
+      ring.style.opacity = "1";
+      dot.style.opacity = "1";
+
+      const x = e.clientX;
+      const y = e.clientY;
+
       ring.style.left = `${x - 10}px`;
       ring.style.top = `${y - 10}px`;
       dot.style.left = `${x - 2}px`;
       dot.style.top = `${y - 2}px`;
     };
 
-    document.documentElement.classList.add("custom-cursor");
-    document.addEventListener("mousemove", move);
+    document.addEventListener("mousemove", move, { passive: true });
 
     const hoverables = "a, button, [data-cursor='hover']";
     const onEnter = () => {
@@ -39,18 +53,22 @@ export default function CustomCursor({ enabled }) {
       ring.style.borderColor = "#d4af37";
     };
 
-    document.querySelectorAll(hoverables).forEach((el) => {
-      el.addEventListener("mouseenter", onEnter);
-      el.addEventListener("mouseleave", onLeave);
-    });
+    // Event delegation (works for modals/portals too)
+    const onPointerOver = (e) => {
+      if (e.target?.closest?.(hoverables)) onEnter();
+    };
+    const onPointerOut = (e) => {
+      if (e.target?.closest?.(hoverables)) onLeave();
+    };
+
+    document.addEventListener("pointerover", onPointerOver, { passive: true });
+    document.addEventListener("pointerout", onPointerOut, { passive: true });
 
     return () => {
-      document.documentElement.classList.remove("custom-cursor");
       document.removeEventListener("mousemove", move);
-      document.querySelectorAll(hoverables).forEach((el) => {
-        el.removeEventListener("mouseenter", onEnter);
-        el.removeEventListener("mouseleave", onLeave);
-      });
+      document.removeEventListener("pointerover", onPointerOver);
+      document.removeEventListener("pointerout", onPointerOut);
+      document.documentElement.classList.remove("custom-cursor");
     };
   }, [enabled]);
 
