@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: "Montserrat", sans-serif;
+  background: #0a0a0a;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+.serif { font-family: "Cormorant Garamond", serif; }
+
+/* Hide scrollbar but keep scroll */
+html, body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Hide system cursor on desktop when custom cursor is enabled */
+@media (pointer: fine) {
+  html.custom-cursor,
+  html.custom-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* Glass base */
+.glass {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 25px 60px -30px rgba(0, 0, 0, 0.9);
+}
+
+/* Shimmer glare overlay */
+.glass-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.glass-shimmer::before {
+  content: "";
+  position: absolute;
+  inset: -120%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.10),
+    rgba(255,255,255,0.22),
+    rgba(255,255,255,0.10),
+    transparent
+  );
+  transform: translateX(-60%) rotate(12deg);
+  opacity: 0;
+  pointer-events: none;
+}
+.glass-shimmer:hover::before {
+  opacity: 1;
+  animation: glassShimmer 1.4s ease-in-out;
+}
+@keyframes glassShimmer {
+  0% { transform: translateX(-60%) rotate(12deg); }
+  100% { transform: translateX(60%) rotate(12deg); }
+}
+
+/* Soft glow on hover */
+.glass-glow:hover {
+  box-shadow:
+    0 25px 60px -30px rgba(0,0,0,0.9),
+    0 0 35px rgba(212, 175, 55, 0.15);
+}
+
+/* Black & white media until hover */
+.bw-media {
+  filter: grayscale(1) contrast(1.05);
+  opacity: 0.88;
+  transition: filter 600ms ease, transform 600ms ease, opacity 600ms ease;
+}
+.group:hover .bw-media {
+  filter: grayscale(0) contrast(1);
+  opacity: 1;
+  transform: scale(1.02);
+}
+
+/* Cursor visibility over modal */
+body.modal-open .custom-cursor-ring,
+body.modal-open .custom-cursor-dot {
+  mix-blend-mode: normal !important;
+  opacity: 1 !important;
+}
